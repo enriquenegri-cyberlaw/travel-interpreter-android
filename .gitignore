@@ -1,0 +1,33 @@
+# Gradle & Android Studio
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Environment & Secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/certs/
+
+# Node / Backend build artifacts
+backend/node_modules/
+backend/dist/
+coverage/
+
+# OS files
+.DS_Store
+Thumbs.db
