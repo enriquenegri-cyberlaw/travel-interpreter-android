@@ -1,0 +1,120 @@
+name: Android & Backend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional tag to publish a GitHub Release with the debug APK (e.g. v1.0.0)"
+        required: false
+        default: ""
+        type: string
+      translation_base_url:
+        description: "HTTPS translation backend URL for BuildConfig.TRANSLATION_BASE_URL"
+        required: false
+        default: "https://10.0.2.2:8443"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  backend:
+    name: Backend Lint, Typecheck & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run backend test suite
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+  android:
+    name: Android Unit Tests & Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+          cache: "gradle"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Run Android unit tests and assemble debug APK
+        env:
+          INPUT_BASE_URL: ${{ inputs.translation_base_url }}
+        run: |
+          BASE_URL="${INPUT_BASE_URL:-https://10.0.2.2:8443}"
+          chmod +x ./gradlew
+          ./gradlew testDebugUnitTest assembleDebug "-PtranslationBaseUrl=${BASE_URL}" --no-daemon --stacktrace
+
+      - name: Upload debug APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TravelInterpreter-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Publish debug APK to GitHub Releases
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          APK_NAME="TravelInterpreter-${RELEASE_TAG}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "${APK_NAME}"
+          cat << 'EOF' > /tmp/release-notes.md
+          ## English
+          Installable Android **debug APK** for testing **Travel Interpreter** on Android 8.0+ (API 26+) devices.
+
+          - Native Kotlin + Jetpack Compose + Material 3 client using Android `SpeechRecognizer` and `TextToSpeech`.
+          - Communicates over HTTPS with the translation backend; embeds **no** `GEMINI_API_KEY` or secrets.
+          - *Note:* Debug-signed APK intended for testing and portfolio evaluation (not a Play Store-signed release).
+
+          ---
+
+          ## Español
+          Instalador **APK de prueba (debug)** para probar **Travel Interpreter** en celulares Android 8.0 o superior (API 26+).
+
+          - Aplicación nativa en Kotlin + Jetpack Compose + Material 3 con `SpeechRecognizer` y `TextToSpeech` nativos de Android.
+          - Conectada por HTTPS al servidor de traducción; **no** contiene `GEMINI_API_KEY` ni claves secretas en el APK.
+          - *Nota:* Paquete firmado en modo debug para pruebas en dispositivo (no es una versión firmada para Google Play Store).
+          EOF
+          if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
+            gh release upload "${RELEASE_TAG}" "${APK_NAME}" --clobber
+          else
+            gh release create "${RELEASE_TAG}" "${APK_NAME}" \
+              --prerelease \
+              --title "Travel Interpreter ${RELEASE_TAG} (Debug APK)" \
+              --notes-file /tmp/release-notes.md
+          fi
