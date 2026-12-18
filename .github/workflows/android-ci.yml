@@ -68,8 +68,10 @@ jobs:
           java-version: "21"
           cache: "gradle"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDKMGR="$(ls -1 "${ANDROID_HOME}/cmdline-tools/"*/bin/sdkmanager | tail -1)"
+          yes | "${SDKMGR}" --licenses > /dev/null || true
 
       - name: Run Android unit tests and assemble debug APK
         env:
