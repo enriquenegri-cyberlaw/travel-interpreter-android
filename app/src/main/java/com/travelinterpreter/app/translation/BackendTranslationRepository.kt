@@ -186,10 +186,10 @@ class BackendTranslationRepository(
 
         fun defaultOkHttpClient(): OkHttpClient {
             return OkHttpClient.Builder()
-                .connectTimeout(10, TimeUnit.SECONDS)
-                .writeTimeout(10, TimeUnit.SECONDS)
-                .readTimeout(18, TimeUnit.SECONDS)
-                .callTimeout(22, TimeUnit.SECONDS)
+                .connectTimeout(20, TimeUnit.SECONDS)
+                .writeTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(65, TimeUnit.SECONDS)
+                .callTimeout(75, TimeUnit.SECONDS)
                 .build()
         }
     }

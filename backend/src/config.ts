@@ -4,7 +4,7 @@
  * GEMINI_TRANSLATION_MODEL is the single authoritative Gemini model identifier
  * used for server-side translation requests via the official @google/genai SDK.
  */
-export const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export function getConfiguredGeminiModel(
   env: NodeJS.ProcessEnv = process.env
@@ -35,7 +35,7 @@ export const SUPPORTED_LANGUAGE_SET: ReadonlySet<string> = new Set<string>(
 
 export const MAX_UTTERANCE_LENGTH = 1000;
 export const JSON_BODY_LIMIT = "16kb";
-export const DEFAULT_TRANSLATION_TIMEOUT_MS = 15_000;
+export const DEFAULT_TRANSLATION_TIMEOUT_MS = 30_000;
 
 export function getTranslationTimeoutMs(
   env: NodeJS.ProcessEnv = process.env

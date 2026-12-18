@@ -35,7 +35,7 @@ flowchart LR
         API --> VAL --> GEN
     end
 
-    Gemini["Gemini API\n(gemini-3.6-flash)"]
+    Gemini["Gemini API\n(gemini-3.5-flash-lite)"]
 
     REPO -- "HTTPS JSON\n(text, sourceLanguage, targetLanguage)" --> API
     GEN -- "Server-side GEMINI_API_KEY" --> Gemini
@@ -81,7 +81,7 @@ travel-interpreter/
 │   ├── Dockerfile                      # Multi-stage container build (Cloud Run / Docker)
 │   ├── .env.example                    # Environment variable template (no real credentials)
 │   ├── src/
-│   │   ├── config.ts                   # Single authoritative Gemini model ID (gemini-3.6-flash) & limits
+│   │   ├── config.ts                   # Single authoritative Gemini model ID (gemini-3.5-flash-lite) & limits
 │   │   ├── validation.ts               # Strict payload & language validation + safe error codes
 │   │   ├── translator.ts               # @google/genai integration, timeout & provider error mapping
 │   │   ├── app.ts                      # Express JSON API + security headers
@@ -103,7 +103,7 @@ travel-interpreter/
 | **`minSdk` / `targetSdk` / `compileSdk`** | `26` / `35` / `36` | Android 8.0+ coverage with modern runtime permissions & package visibility |
 | **Application ID** | `com.travelinterpreter.app` | Installable package with adaptive vector launcher icon |
 | **Backend Runtime & SDK** | Node.js `>=20` (`22` LTS), TypeScript `5.7`, `@google/genai` `^3.11.1` | Official Google Gen AI SDK |
-| **Gemini Model** | `gemini-3.6-flash` (`backend/src/config.ts`) | Single server-side constant (`DEFAULT_GEMINI_MODEL`) |
+| **Gemini Model** | `gemini-3.5-flash-lite` (`backend/src/config.ts`) | Single server-side constant (`DEFAULT_GEMINI_MODEL`) |
 
 ### Supported Travel Languages (11)
 `English` (`en-US`), `Spanish` (`es-ES`), `French` (`fr-FR`), `German` (`de-DE`), `Italian` (`it-IT`), `Portuguese` (`pt-BR`), `Japanese` (`ja-JP`), `Korean` (`ko-KR`), `Mandarin Chinese` (`zh-CN`), `Arabic` (`ar-SA`), and `Hindi` (`hi-IN`).
@@ -201,7 +201,7 @@ El proyecto es una aplicación Android genuina (`:app`) que utiliza las APIs nat
 ### Configuración Rápida y Ejecución
 
 1. **Configurar el Servidor (`backend/`):**
-   - Copia `backend/.env.example` a `backend/.env` y define `GEMINI_API_KEY=<tu_clave>` únicamente en el servidor (o configúrala en el panel de variables secretas de Render / Google Cloud Run). El modelo estable utilizado se define en un único lugar: `DEFAULT_GEMINI_MODEL = "gemini-3.6-flash"` en `backend/src/config.ts`.
+   - Copia `backend/.env.example` a `backend/.env` y define `GEMINI_API_KEY=<tu_clave>` únicamente en el servidor (o configúrala en el panel de variables secretas de Render / Google Cloud Run). El modelo estable utilizado se define en un único lugar: `DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"` en `backend/src/config.ts`.
    - Instala y verifica:
      ```bash
      cd backend
